@@ -44,6 +44,7 @@ Birthdays (and anything else that comes round every year) are **yearly events**:
 
 - **Make an event yearly**: in the day editor tap its **🔁** (gold = yearly, grey = this day only), then **Save day**. Tapping 🔁 off turns it back into a one-off event on the day you have open.
 - **Where they show**: an event dot in the grid cell like any other event, and at the top of the Events list in the day editor with 🔁 on.
+- **Readable on the phone (v1.16).** The event name is a box that grows to show the whole text (`.evtext` is a `<textarea rows=1>`, sized by `growEvText()` on open, on input and on resize). On screens up to 480px the name takes its own full-width first line; time, the yearly, move and x buttons go on the line below. Enter closes the keyboard and line breaks are turned into spaces, so names stay one line of text. On wider screens the row stays on one line.
 - **Move a yearly event** with its 📅 button: only the month and day matter, so the birthday moves to the new date for every year.
 - **Clear** on a day empties the day but keeps its yearly events.
 - **Search** lists each yearly event once, at its **next occurrence** (today or later), marked 🔁. Searching `yearly` / `annuale` lists them all.

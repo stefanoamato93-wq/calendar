@@ -212,7 +212,7 @@ body {
 .leg .co { flex: 1; min-width: 100px; }
 .leg .ref { width: 100px; text-transform: uppercase; letter-spacing: 1.5px; text-align: center; font-weight: 700; }
 .leg .mode { width: 96px; }
-.evrow .evtext { flex: 1; min-width: 120px; }
+.evrow .evtext { flex: 1; min-width: 120px; resize: none; overflow: hidden; line-height: 1.3; font-family: inherit; display: block; }
 .evrow .evtime { width: 78px; }
 .evrow .evcat { width: 130px; }
 .mini-note { font-size: 11.5px; color: var(--secondary); margin-top: 4px; }
@@ -264,6 +264,9 @@ body {
 /* On phones, give the 6-char booking code its own full-width row so it is never cut off */
 @media (max-width: 480px) {
   .leg .ref { flex: 1 1 100%; width: auto; font-size: 17px; letter-spacing: 3px; }
+  /* phone: event name gets its own full-width line, time + buttons go below */
+  .evrow .evtext { order: -1; flex: 1 1 100%; }
+  .evrow .evtime { margin-right: auto; }
 }
 /* move a leg to another day */
 .move-btn {
@@ -743,7 +746,7 @@ body {
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '1.15';
+const APP_VER = '1.16';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
@@ -1640,7 +1643,7 @@ function evRowHtml(e, yearly) {
   e = e || { cat: '', text: '', time: '' };
   return `<div class="evrow" data-yearly="${yearly ? '1' : '0'}" data-md="${yearly ? esc(e.md || '') : ''}">
       <input class="text-in evtime" data-f="time" inputmode="numeric" maxlength="5" placeholder="hh:mm" value="${esc(e.time || '')}">
-      <input class="text-in evtext" data-f="text" placeholder="Appointment / event" value="${esc(e.text)}">
+      <textarea class="text-in evtext" data-f="text" rows="1" placeholder="Appointment / event">${esc(e.text)}</textarea>
       <button type="button" class="yearly-btn ${yearly ? 'on' : ''}" title="Repeat every year on this date">🔁</button>
       <button type="button" class="move-btn" title="Move to another day">📅</button>
       <input type="date" class="move-date" style="display:none" aria-label="Move to date">
@@ -1758,6 +1761,7 @@ function openDayEditor(key) {
   });
   document.getElementById('addEv').addEventListener('click', () => {
     document.getElementById('evsList').insertAdjacentHTML('beforeend', evRowHtml());
+    growAllEvText();
   });
 
   // A carnet ticket implies a Milano working day: force the toggle on and lock it.
@@ -1777,7 +1781,11 @@ function openDayEditor(key) {
   document.getElementById('daySaveBtn').addEventListener('click', saveDayEditor);
   dayEditorSnapshot = editorStateJson();   // baseline for dirty-detection
   document.getElementById('dayModal').classList.remove('hidden');
+  growAllEvText();
 }
+// Event names are textareas that grow so long names (birthdays) show in full.
+function growEvText(el) { el.style.height = 'auto'; el.style.height = el.scrollHeight + 2 + 'px'; }
+function growAllEvText() { document.querySelectorAll('#dayBody .evtext').forEach(growEvText); }
 
 function collectDayFromEditor() {
   const body = document.getElementById('dayBody');
@@ -2898,7 +2906,16 @@ function formatTimeField(el) {
 document.addEventListener('input', e => {
   const el = e.target;
   if (el && el.classList && (el.classList.contains('time') || el.classList.contains('evtime'))) formatTimeField(el);
+  if (el && el.classList && el.classList.contains('evtext')) {
+    if (/[\r\n]/.test(el.value)) el.value = el.value.replace(/[\r\n]+/g, ' ');   // names stay one line of text
+    growEvText(el);
+  }
 });
+// Enter in an event name closes the keyboard instead of adding a new line.
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('evtext')) { e.preventDefault(); e.target.blur(); }
+});
+window.addEventListener('resize', () => { if (editingKey) growAllEvText(); });
 
 renderMonth();
 </script>
