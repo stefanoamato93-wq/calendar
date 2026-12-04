@@ -19,6 +19,7 @@ The app ships its own icon (an inline SVG calendar), wired up at runtime as the 
 
 ## Using it
 
+- **No zoom on double tap (v1.17).** Tapping `‹` / `›` fast never zooms the page: the viewport has `maximum-scale=1.0, user-scalable=no` and CSS sets `touch-action: manipulation` on html, body, buttons, links and fields. On phones, fields use 16px text so iOS does not zoom when one gets focus.
 - **Browse**: `‹` / `›` move between months, or **swipe left/right** anywhere on the calendar (swipe left = next month, right = previous). **Today** jumps to the current month.
 - **List / Grid toggle** (top-left): **List** is the scrollable agenda (full chips per day). **Grid** is a Google-Calendar-style month grid with weeks stacked (Mon–Sun). In the grid each day is tinted by its location colour, with the location name, `(MI)` when working in Milano, ✈️/🚆 travel icons (green pill = booked, red = to buy), and a coloured dot per event. **Italian national holidays** are highlighted (gold accent) in both views, with the holiday name shown in List. **Marta** days show a pink dot in the top-right corner. The monthly summary chips are colour-matched to act as the location legend. Your view choice is remembered per device.
 - **Colours** (🎨 in the header): pick a colour per **city** and per **event type**. **Torino** defaults to grey and **Milano commute** to a darker grey. The commute colour only tints days where you're based in Torino; on any other city the destination city's colour wins. Tap **Auto** to revert to default. Colour choices sync across devices.
