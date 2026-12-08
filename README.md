@@ -10,6 +10,15 @@ No backend code and no build step: everything (HTML, CSS, JS, and the seed data)
 
 The app ships its own icon (an inline SVG calendar), wired up at runtime as the **favicon** (the Chrome tab icon and the icon Chrome uses for "Install app"), the **apple-touch-icon**, and a data-URI **web manifest** (`display: standalone`, blue `#007aff` theme). It's all generated in JS from a single SVG string in the `<head>`, so the file stays self-contained (no external image). To change the icon, edit the `svg` string in that head `<script>`.
 
+## Look (v2.0, dark theme)
+
+Since v2.0 (8 Dec 2026) the app uses the same dark look as the Patagonia site and Expense Tracker v2:
+
+- **Colours**: deep navy background (`--bg #0d1b26`, cards `#16293a`, lines `#264660`), ice-blue accent `#7cc7e8`, light text. `color-scheme: dark` so date pickers and selects are dark too. The block is the "v2.0 dark theme" section at the end of the `<style>`; it overrides the older light variables above it.
+- **City colours** still come from the Colours modal, but a grid cell no longer gets the raw pastel as background: the colour goes into `--pc` (class `tint`), the cell mixes 30% of it into the card colour, the border uses 55%, and the city name is written in the colour itself. Change-of-city days split the two mixed colours. Monthly tallies use the same `--pc` tint.
+- **Icons**: simple line SVG icons (`IC` map next to `APP_VER`, same style as Patagonia: 24x24, stroke 1.7), no emoji anywhere. Static buttons use `data-ic="name"` and are filled at start. Icons: cal, move, chevL/chevR (month arrows), search, list (Bulk), ticket (carnet), palette (Colours), plane, train, bag (10kg), repeat (yearly), cart (buy carnet), sun (ferie), flag (holiday in search), edit. The Train/Flight `<option>`s are text only.
+- **Grid cell**: rounded 10px card with a thin border; today has an ice-blue ring and filled day number; holiday gold / ferie teal keep their top bar, pill and stripes; flights/trains are small green (booked) / red (to buy) chips with a plane or train icon; carnet tickets are small amber ticket icons; carnet start/end strips are ice-blue (were black, invisible on dark); the Marta dot glows pink. Event dots use the event colour at full brightness.
+
 ## Deploy to GitHub Pages
 
 1. Create a repo (e.g. `travel-calendar`) and upload `index.html`.
@@ -22,7 +31,7 @@ The app ships its own icon (an inline SVG calendar), wired up at runtime as the 
 - **No zoom on double tap (v1.17).** Tapping `‹` / `›` fast never zooms the page: the viewport has `maximum-scale=1.0, user-scalable=no` and CSS sets `touch-action: manipulation` on html, body, buttons, links and fields. On phones, fields use 16px text so iOS does not zoom when one gets focus.
 - **Browse**: `‹` / `›` move between months, or **swipe left/right** anywhere on the calendar (swipe left = next month, right = previous). **Today** jumps to the current month.
 - **List / Grid toggle** (top-left): **List** is the scrollable agenda (full chips per day). **Grid** is a Google-Calendar-style month grid with weeks stacked (Mon–Sun). In the grid each day is tinted by its location colour, with the location name, `(MI)` when working in Milano, ✈️/🚆 travel icons (green pill = booked, red = to buy), and a coloured dot per event. **Italian national holidays** are highlighted (gold accent) in both views, with the holiday name shown in List. **Marta** days show a pink dot in the top-right corner. The monthly summary chips are colour-matched to act as the location legend. Your view choice is remembered per device.
-- **Colours** (🎨 in the header): pick a colour per **city** and per **event type**. **Torino** defaults to grey and **Milano commute** to a darker grey. The commute colour only tints days where you're based in Torino; on any other city the destination city's colour wins. Tap **Auto** to revert to default. Colour choices sync across devices.
+- **Colours** (palette icon in the header): pick a colour per **city** and per **event type**. **Torino** defaults to grey and **Milano commute** to a darker grey. The commute colour only tints days where you're based in Torino; on any other city the destination city's colour wins. Tap **Auto** to revert to default. Colour choices sync across devices.
 - **Each day card** shows: location badge, holiday badge (if any), `(Milano)` under the date when working in Milan, a pink Marta dot top-right, travel chips (✈️/🚆 with from → to and time, strong green = booked / strong red = to buy), and event chips colour-coded by type.
 - **Tap any day** (either view) to open the editor. It is ordered top to bottom: travel, events, flags, then location.
   - **Flights / Trains** — add as many legs as you need (`+ Add flight / train`); each row has mode (train/flight), From, To, time, the **airline / train company** (free text, e.g. Trenitalia, Ryanair),
