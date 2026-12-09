@@ -8,7 +8,7 @@ No backend code and no build step: everything (HTML, CSS, JS, and the seed data)
 
 ## App icon
 
-The app ships its own icon (an inline SVG calendar), wired up at runtime as the **favicon** (the Chrome tab icon and the icon Chrome uses for "Install app"), the **apple-touch-icon**, and a data-URI **web manifest** (`display: standalone`, blue `#007aff` theme). It's all generated in JS from a single SVG string in the `<head>`, so the file stays self-contained (no external image). To change the icon, edit the `svg` string in that head `<script>`.
+Since v2.01 (9 Dec 2026) the icon is a calendar page with an ice-blue header and a plane, on a navy tile (matches the v2.0 dark look). Files: `favicon.svg` (Chrome tab icon, rounded tile) and `icon-180/192/512.png` (full-bleed, art at 82%, maskable safe), rendered with headless Chrome by `Kiro Playground\_scratch\icons\make_icons.py`. The `<head>` links them with `?v=2.01` so Chrome drops its cached icon (bump on the next icon change): `icon` (svg + 192 png), `apple-touch-icon` (180 png), and a small script that adds a data-URI **web manifest** (`display: standalone`, navy `#0d1b26` theme) whose icons use absolute github.io URLs.
 
 ## Look (v2.0, dark theme)
 

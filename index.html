@@ -8,35 +8,19 @@
 <meta name="apple-mobile-web-app-title" content="Calendar">
 <meta name="theme-color" content="#0d1b26">
 <title>Travel Calendar v1.17</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=2.01">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2.01">
+<link rel="apple-touch-icon" href="icon-180.png?v=2.01">
 <script>
-// App icon (self-contained). Builds an inline SVG calendar icon and wires it up
-// as the favicon (Chrome tab + Chrome "Install app"), the apple-touch-icon, and a
-// data-URI web manifest so the app has a real icon when opened/installed from
-// Chrome. No external files, stays single-file.
+// Web manifest for Chrome "Install app" (icons are the files favicon.svg / icon-*.png).
 (function () {
-  const svg =
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'>" +
-    "<rect x='6' y='12' width='52' height='46' rx='9' fill='#ffffff' stroke='#007aff' stroke-width='4'/>" +
-    "<path d='M6 22 h52 v-1 a9 9 0 0 0-9-9 H15 a9 9 0 0 0-9 9 z' fill='#007aff'/>" +
-    "<rect x='6' y='12' width='52' height='12' rx='9' fill='#007aff'/>" +
-    "<rect x='17' y='5' width='6' height='13' rx='3' fill='#0a4a7a'/>" +
-    "<rect x='41' y='5' width='6' height='13' rx='3' fill='#0a4a7a'/>" +
-    "<circle cx='21' cy='37' r='4' fill='#ff2d92'/>" +
-    "<circle cx='32' cy='37' r='4' fill='#34c759'/>" +
-    "<circle cx='43' cy='37' r='4' fill='#ffcc00'/>" +
-    "<circle cx='21' cy='49' r='4' fill='#007aff'/>" +
-    "<circle cx='32' cy='49' r='4' fill='#d3e3ff'/>" +
-    "</svg>";
-  const uri = 'data:image/svg+xml,' + encodeURIComponent(svg);
-  const link = (rel, href) => { const l = document.createElement('link'); l.rel = rel; l.href = href; document.head.appendChild(l); };
-  link('icon', uri);
-  link('apple-touch-icon', uri);
-  const manifest = {
-    name: 'Travel Calendar', short_name: 'Calendar', display: 'standalone',
-    background_color: '#f2f2f7', theme_color: '#007aff', start_url: '.',
-    icons: [{ src: uri, sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
-  };
-  link('manifest', 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(manifest)));
+  const b = 'https://stefanoamato93-wq.github.io/calendar/';
+  const m = { name: 'Travel Calendar', short_name: 'Calendar', display: 'standalone',
+    background_color: '#0d1b26', theme_color: '#0d1b26', start_url: b, scope: b,
+    icons: [{ src: b + 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+            { src: b + 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] };
+  const l = document.createElement('link'); l.rel = 'manifest';
+  l.href = 'data:application/manifest+json,' + encodeURIComponent(JSON.stringify(m)); document.head.appendChild(l);
 })();
 </script>
 <style>
@@ -931,7 +915,7 @@ svg.i { width: 1.1em; height: 1.1em; vertical-align: -.18em; flex: 0 0 auto; }
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '2.0';
+const APP_VER = '2.01';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
