@@ -776,6 +776,11 @@ body:not(.show-info) #carnetCard, body:not(.show-info) #summaryCard { display: n
    Sized so 6 weeks fill the screen under the header: bigger, easier to tap. */
 .gcell, .gcell.out { height: clamp(72px, calc((100dvh - 200px) / 6), 112px); min-height: 0; }
 .grid-weeks { grid-auto-rows: auto; }
+.container { overflow-x: clip; }
+#calendar { will-change: transform; touch-action: pan-y; }
+.gtrav.miss { background: #c0453f; font-weight: 800; font-size: 9px; animation: missPulse 2s ease-in-out infinite; }
+@keyframes missPulse { 50% { box-shadow: 0 0 0 3px rgba(239,138,138,.35); } }
+@media (prefers-reduced-motion: reduce) { .gtrav.miss { animation: none; } }
 .header-tools button.on { background: var(--primary); }
 .header-tools button.on svg.i { color: var(--on-accent); }
 
@@ -1017,7 +1022,7 @@ body:not(.show-info) #carnetCard, body:not(.show-info) #summaryCard { display: n
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '2.22';
+const APP_VER = '2.23';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
@@ -1727,6 +1732,12 @@ function renderGrid(daysInMonth, tk) {
 
     let dots = '';
     (dy.travel || []).forEach(t => { if (t.from || t.to) dots += `<span class="gtrav ${legConfirmed(t, key) ? 'bk' : 'nb'}">${t.mode === 'f' ? IC.plane : IC.train}${t.mode === 'f' && t.bag ? IC.bag : ''}</span>`; });
+    // v2.23: I sleep somewhere new tonight but no flight/train is planned -> red "missing" placeholder
+    const prevNight = DATA[addDaysKey(key, -1)];
+    if (dy.loc && prevNight && prevNight.loc && prevNight.loc.trim().toLowerCase() !== dy.loc.trim().toLowerCase()
+        && !(dy.travel || []).some(t => t.from || t.to)) {
+      dots += `<span class="gtrav nb miss" title="Manca il volo / treno">${IC.plane}?</span>`;
+    }
     (dy.events || []).forEach(e => { if (e.text) dots += `<span class="gdot" style="background:${eventDotColor()}"></span>`; });
     recurringFor(key).forEach(() => { dots += `<span class="gdot" style="background:${eventDotColor()}"></span>`; });
 
@@ -2966,8 +2977,8 @@ window.calBirthdaysForTasks = function () {
 // ============================================================
 // INIT
 // ============================================================
-document.getElementById('prevMonth').addEventListener('click', () => shiftMonth(-1));
-document.getElementById('nextMonth').addEventListener('click', () => shiftMonth(1));
+document.getElementById('prevMonth').addEventListener('click', () => animMonth(-1));
+document.getElementById('nextMonth').addEventListener('click', () => animMonth(1));
 document.getElementById('btnToday').addEventListener('click', gotoToday);
 document.getElementById('btnBulk').addEventListener('click', () => { if (pickMode) endPick(true); else startPick(false); });
 document.getElementById('pickCancel').addEventListener('click', () => endPick(true));
@@ -3214,10 +3225,49 @@ document.getElementById('dayBody').addEventListener('input', e => {
     const dx = t.clientX - x0, dy = t.clientY - y0;
     x0 = null;
     if (Date.now() - t0 > 600) return;            // too slow to be a swipe
-    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) return; // not a clear horizontal swipe
-    shiftMonth(dx < 0 ? 1 : -1);                  // swipe left = next, right = previous
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.8) { snapBack(); return; } // not a clear horizontal swipe
+    animMonth(dx < 0 ? 1 : -1);                   // swipe left = next, right = previous
   }, { passive: true });
+  // v2.23: the month follows the finger while swiping
+  area.addEventListener('touchmove', e => {
+    if (x0 === null || pickMode) return;
+    const t = e.touches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+      const cal = document.getElementById('calendar');
+      cal.style.transition = 'none';
+      cal.style.transform = `translateX(${dx}px)`;
+      cal.style.opacity = String(1 - Math.min(Math.abs(dx) / 600, .4));
+    }
+  }, { passive: true });
+  function snapBack() {
+    const cal = document.getElementById('calendar');
+    cal.style.transition = 'transform .2s ease, opacity .2s ease';
+    cal.style.transform = ''; cal.style.opacity = '';
+  }
 })();
+
+// v2.23: month change slides: old month leaves to one side, new one comes in from the other
+let monthAnimating = false;
+function animMonth(delta) {
+  const cal = document.getElementById('calendar');
+  if (monthAnimating || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    cal.style.transform = ''; cal.style.opacity = ''; shiftMonth(delta); return;
+  }
+  monthAnimating = true;
+  const w = cal.offsetWidth || 400;
+  cal.style.transition = 'transform .16s ease-in, opacity .16s ease-in';
+  cal.style.transform = `translateX(${delta > 0 ? -w : w}px)`;
+  cal.style.opacity = '0';
+  setTimeout(() => {
+    shiftMonth(delta);
+    cal.style.transition = 'none';
+    cal.style.transform = `translateX(${delta > 0 ? w : -w}px)`;
+    void cal.offsetWidth;
+    cal.style.transition = 'transform .22s ease-out, opacity .22s ease-out';
+    cal.style.transform = ''; cal.style.opacity = '';
+    setTimeout(() => { monthAnimating = false; }, 230);
+  }, 160);
+}
 
 // Time fields: type digits only, the ":" is inserted automatically (e.g. 1935 -> 19:35).
 function formatTimeField(el) {

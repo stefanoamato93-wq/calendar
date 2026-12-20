@@ -18,6 +18,8 @@ Since v2.2 (20 Dec 2026), "v2.2 calmer layout" CSS block at the end of `<style>`
 - Phone (≤480px): no "Calendar" word (the version tag stays, smaller), Bulk is icon only, smaller cells (58px), smaller dots and icons.
 - v2.21: the carnet box and the "where I'll sleep" box are hidden until you tap the bar-chart button (`#btnInfo`, `IC.stats`) in the header. The choice is kept in localStorage `calShowInfo`; body class `show-info` shows them.
 - v2.21: change day pill reads "Argentina" / "→ Roma".
+- v2.23: month change slides (`animMonth()`): the grid follows the finger while swiping, then the old month leaves and the new one comes in. The arrows animate too. Off with reduced motion.
+- v2.23: a day where tonight's city differs from last night's and no flight/train leg is set shows a red pulsing plane "?" chip (`.gtrav.miss`). It is computed on render, not saved: it goes away as soon as a leg is added.
 - v2.22: every day card has the same fixed height in every month: `clamp(72px, (100dvh - 200px) / 6, 112px)`, so 6 weeks fill the screen. Before, a card grew with its content (travel icons, dots), so busy months had taller rows.
 - City names never wrap. `fitCityLabels()` runs after each render (and on resize) and shrinks a name's font until it fits the cell (min 6.5px).
 - Change day: the pill has two lines, last night's city on top and tonight's below, split top/bottom in the two city colours.
