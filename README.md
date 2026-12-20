@@ -15,7 +15,9 @@ Since v2.01 (9 Dec 2026) the icon is a calendar page with an ice-blue header and
 Since v2.2 (20 Dec 2026), "v2.2 calmer layout" CSS block at the end of `<style>`:
 
 - Header is a grid: title + tool buttons on row 1, month name with arrows at the edges on row 2. The sync dot sits on the corner of the calendar icon (`.hic .dot`).
-- Phone (≤480px): no "Calendar" word, no version tag, Bulk is icon only, smaller cells (58px), smaller dots and icons.
+- Phone (≤480px): no "Calendar" word (the version tag stays, smaller), Bulk is icon only, smaller cells (58px), smaller dots and icons.
+- v2.21: the carnet box and the "where I'll sleep" box are hidden until you tap the bar-chart button (`#btnInfo`, `IC.stats`) in the header. The choice is kept in localStorage `calShowInfo`; body class `show-info` shows them.
+- v2.21: change day pill reads "Argentina" / "→ Roma".
 - City names never wrap. `fitCityLabels()` runs after each render (and on resize) and shrinks a name's font until it fits the cell (min 6.5px).
 - Change day: the pill has two lines, last night's city on top and tonight's below, split top/bottom in the two city colours.
 - Cells have no border unless they have a city colour (then a soft border in that colour); today keeps the white ring.
