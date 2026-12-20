@@ -729,6 +729,14 @@ body { background: var(--bg); }
 .gcell.past.today { opacity: 1; }
 .gcell.today { border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.25); opacity: 1; }
 .gcell.today .gnum { background: #fff; color: #0a131a; border-radius: 50%; width: 22px; height: 22px; line-height: 22px; }
+.grid-weeks, .grid-dow { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.gcell { min-width: 0; }
+.gloc { text-overflow: clip; }
+@media (max-width: 480px) {
+  .grid-weeks { gap: 3px; }
+  .gcell { padding: 3px 2px 2px; }
+  .gloc, .gcell.tint .gloc { font-size: 9.5px; padding: 1px 1px; letter-spacing: -.2px; border-radius: 4px; }
+}
 .gdot { width: 8px; height: 8px; }
 .gtrav { padding: 2px 4px; }
 .gtrav svg.i { width: 11px; height: 11px; }
