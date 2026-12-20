@@ -18,7 +18,8 @@ Since v2.1 (20 Dec 2026) the month grid puts readability before the palette. The
 - City name sits in a solid pill of the city colour with dark text; the cell itself has only a light tint (22%). On a change day the pill is split: left = last night's city, right = tonight's (`--pcp` / `--pc`).
 - Weekend day numbers and the Sa/Su headers are soft red (`--wk #ff9d8f`, class `wkday`).
 - Past days are faded (class `past`, opacity .5). Today has a bold white ring and a white number disc.
-- Bigger day numbers (13.5px) and city names (10.5px).
+- Day numbers 12px (v2.11, was 13.5px in v2.1) and city names 10.5px (9.5px on phones).
+- v2.11: the plane icon (`IC.plane`) is now the Lucide "plane" shape, easier to read at small size.
 
 ## Look (v2.0, dark theme)
 
