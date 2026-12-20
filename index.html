@@ -1022,7 +1022,7 @@ body:not(.show-info) #carnetCard, body:not(.show-info) #summaryCard { display: n
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '2.23';
+const APP_VER = '2.24';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
@@ -3255,7 +3255,7 @@ function animMonth(delta) {
   }
   monthAnimating = true;
   const w = cal.offsetWidth || 400;
-  cal.style.transition = 'transform .16s ease-in, opacity .16s ease-in';
+  cal.style.transition = 'transform .12s ease-in, opacity .12s ease-in';
   cal.style.transform = `translateX(${delta > 0 ? -w : w}px)`;
   cal.style.opacity = '0';
   setTimeout(() => {
@@ -3263,10 +3263,10 @@ function animMonth(delta) {
     cal.style.transition = 'none';
     cal.style.transform = `translateX(${delta > 0 ? w : -w}px)`;
     void cal.offsetWidth;
-    cal.style.transition = 'transform .22s ease-out, opacity .22s ease-out';
+    cal.style.transition = 'transform .17s ease-out, opacity .17s ease-out';
     cal.style.transform = ''; cal.style.opacity = '';
-    setTimeout(() => { monthAnimating = false; }, 230);
-  }, 160);
+    setTimeout(() => { monthAnimating = false; }, 180);
+  }, 120);
 }
 
 // Time fields: type digits only, the ":" is inserted automatically (e.g. 1935 -> 19:35).
