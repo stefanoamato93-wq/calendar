@@ -739,6 +739,56 @@ body { background: var(--bg); }
 }
 .gdot { width: 8px; height: 8px; }
 .gtrav { padding: 2px 4px; }
+
+/* ============================================================
+   v2.2 calmer layout
+   - header: title + tools on one row, month on its own row (arrows at the edges)
+   - sync dot sits on the calendar icon, never next to the month
+   - city names never wrap: one line each, text shrinks to fit
+   - change day: pill split top (last night) / bottom (tonight)
+   - cells: no border unless a city colour, fewer lines, more air
+   ============================================================ */
+.header { display: grid; grid-template-columns: auto 1fr; align-items: center; padding: env(safe-area-inset-top) 12px 0; }
+.header-top { display: contents; }
+.header-top h1 { grid-column: 1; grid-row: 1; padding: 10px 0 6px; font-size: 18px; }
+.header-tools { grid-column: 2; grid-row: 1; padding: 10px 0 6px; gap: 6px; }
+.month-nav { grid-column: 1 / -1; grid-row: 2; justify-content: space-between; padding: 2px 0 8px; }
+.month-nav .month-label { font-size: 17px; font-weight: 800; flex: 1; min-width: 0; }
+.hic { position: relative; }
+.hic .dot { position: absolute; right: -3px; bottom: -1px; width: 8px; height: 8px; margin: 0; box-shadow: 0 0 0 2px #10202c; }
+.header-tools button { height: 32px; padding: 0 10px; font-size: 13px; }
+.header-tools button.icon-only { width: 32px; padding: 0; justify-content: center; }
+.header-tools #btnBulk { gap: 4px; }
+
+.gcell { border-color: transparent; min-height: 64px; gap: 3px; }
+.gcell.tint { border-color: color-mix(in srgb, var(--pc) 45%, transparent); }
+.gcell.today { border-color: #fff; }
+.gloc, .gcell.tint .gloc, .gcell.move .gloc {
+  display: flex; flex-direction: column; white-space: nowrap; overflow: hidden;
+  padding: 1px 3px; line-height: 1.2;
+}
+.gloc .gl { display: block; overflow: hidden; white-space: nowrap; text-overflow: clip; }
+.gcell.move .gloc { background: linear-gradient(180deg, var(--pcp, var(--pc)) 50%, var(--pc) 50%); }
+.gdots { gap: 2px; }
+.gflags { font-size: 8px; }
+
+@media (max-width: 480px) {
+  .header { padding-left: 8px; padding-right: 8px; }
+  .header-top h1 .htitle, .header-top h1 .ver { display: none; }
+  .header-tools #btnBulk .lbl { display: none; }
+  .header-tools #btnBulk { width: 32px; padding: 0; justify-content: center; }
+  .container { padding: 8px 6px 30px; }
+  .grid-weeks { gap: 3px; }
+  .grid-dow span { font-size: 10px; }
+  .gcell { min-height: 58px; border-radius: 8px; padding: 3px 2px 2px; }
+  .gnum { font-size: 11px; }
+  .gloc, .gcell.tint .gloc, .gcell.move .gloc { font-size: 9px; padding: 1px 2px; letter-spacing: -.1px; }
+  .gtrav { padding: 1px 2px; }
+  .gtrav svg.i { width: 9px; height: 9px; }
+  .gflags svg.i { width: 9px; height: 9px; }
+  .gdot { width: 6px; height: 6px; }
+  .gcell .marta-dot { width: 6px; height: 6px; top: 4px; right: 4px; }
+}
 .gtrav svg.i { width: 11px; height: 11px; }
 </style>
 </head>
@@ -746,7 +796,7 @@ body { background: var(--bg); }
 
 <div class="header">
   <div class="header-top">
-    <h1><span class="hic" data-ic="cal"></span>Calendar <span id="appVer" class="ver">v2.0</span> <span class="dot" id="statusDot" title="Sync status"></span></h1>
+    <h1><span class="hic"><span data-ic="cal"></span><span class="dot" id="statusDot" title="Sync status"></span></span><span class="htitle">Calendar</span> <span id="appVer" class="ver">v2.0</span></h1>
     <div class="month-nav">
       <button id="prevMonth" aria-label="Previous month" data-ic="chevL"></button>
       <span class="month-label" id="monthLabel">—</span>
@@ -756,7 +806,7 @@ body { background: var(--bg); }
   <div class="header-tools">
     <button id="btnToday">Today</button>
     <button id="btnSearch" title="Search events, flights, trains" class="icon-only" data-ic="search"></button>
-    <button id="btnBulk" title="Bulk edit: tap days or pick a date range"><span data-ic="list"></span>Bulk</button>
+    <button id="btnBulk" title="Bulk edit: tap days or pick a date range"><span data-ic="list"></span><span class="lbl">Bulk</span></button>
     <button id="btnCarnet" title="Trenitalia carnet" class="icon-only" data-ic="ticket"></button>
     <button id="btnColors" title="Edit colours" class="icon-only" data-ic="palette"></button>
   </div>
@@ -957,7 +1007,7 @@ body { background: var(--bg); }
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '2.11';
+const APP_VER = '2.2';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
@@ -1697,7 +1747,9 @@ function renderGrid(daysInMonth, tk) {
     const cellTitle = tip ? ` title="${esc(tip)}"` : '';
     html += `<div class="${classes.join(' ')}" data-key="${key}" style="${style}"${cellTitle}>
       <span class="gnum">${d}</span>
-      ${dy.loc ? `<span class="gloc">${esc(locLabel)}</span>` : ''}
+      ${dy.loc ? (classes.includes('move')
+        ? `<span class="gloc"><span class="gl">${esc(prevDy.loc)}</span><span class="gl">${esc(dy.loc)}</span></span>`
+        : `<span class="gloc"><span class="gl">${esc(locLabel)}</span></span>`) : ''}
       ${flags ? `<span class="gflags">${flags}</span>` : ''}
       ${dots ? `<span class="gdots">${dots}</span>` : ''}
       ${martaDot}
@@ -1710,10 +1762,21 @@ function renderGrid(daysInMonth, tk) {
   html += '</div>';
 
   cal.innerHTML = html;
+  fitCityLabels(cal);
   cal.querySelectorAll('.gcell[data-key]').forEach(el => {
     el.addEventListener('click', () => { if (pickMode) togglePick(el); else openDayEditor(el.dataset.key); });
   });
 }
+
+// v2.2: a city name never wraps; if it is too wide for its cell, the text shrinks.
+function fitCityLabels(root) {
+  root.querySelectorAll('.gloc .gl').forEach(el => {
+    el.style.fontSize = '';
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5) { fs -= 0.5; el.style.fontSize = fs + 'px'; }
+  });
+}
+window.addEventListener('resize', () => { const c = document.getElementById('calendar'); if (c) fitCityLabels(c); });
 
 function renderSummary(daysInMonth) {
   const counts = {};

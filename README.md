@@ -10,6 +10,16 @@ No backend code and no build step: everything (HTML, CSS, JS, and the seed data)
 
 Since v2.01 (9 Dec 2026) the icon is a calendar page with an ice-blue header and a plane, on a navy tile (matches the v2.0 dark look). Files: `favicon.svg` (Chrome tab icon, rounded tile) and `icon-180/192/512.png` (full-bleed, art at 82%, maskable safe), rendered with headless Chrome by `Kiro Playground\_scratch\icons\make_icons.py`. The `<head>` links them with `?v=2.01` so Chrome drops its cached icon (bump on the next icon change): `icon` (svg + 192 png), `apple-touch-icon` (180 png), and a small script that adds a data-URI **web manifest** (`display: standalone`, navy `#0d1b26` theme) whose icons use absolute github.io URLs.
 
+## Layout (v2.2, calmer)
+
+Since v2.2 (20 Dec 2026), "v2.2 calmer layout" CSS block at the end of `<style>`:
+
+- Header is a grid: title + tool buttons on row 1, month name with arrows at the edges on row 2. The sync dot sits on the corner of the calendar icon (`.hic .dot`).
+- Phone (≤480px): no "Calendar" word, no version tag, Bulk is icon only, smaller cells (58px), smaller dots and icons.
+- City names never wrap. `fitCityLabels()` runs after each render (and on resize) and shrinks a name's font until it fits the cell (min 6.5px).
+- Change day: the pill has two lines, last night's city on top and tonight's below, split top/bottom in the two city colours.
+- Cells have no border unless they have a city colour (then a soft border in that colour); today keeps the white ring.
+
 ## Look (v2.1, clarity first)
 
 Since v2.1 (20 Dec 2026) the month grid puts readability before the palette. The "v2.1 clarity first" CSS block at the end of the `<style>` overrides v2.0:
