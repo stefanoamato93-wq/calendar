@@ -10,6 +10,16 @@ No backend code and no build step: everything (HTML, CSS, JS, and the seed data)
 
 Since v2.01 (9 Dec 2026) the icon is a calendar page with an ice-blue header and a plane, on a navy tile (matches the v2.0 dark look). Files: `favicon.svg` (Chrome tab icon, rounded tile) and `icon-180/192/512.png` (full-bleed, art at 82%, maskable safe), rendered with headless Chrome by `Kiro Playground\_scratch\icons\make_icons.py`. The `<head>` links them with `?v=2.01` so Chrome drops its cached icon (bump on the next icon change): `icon` (svg + 192 png), `apple-touch-icon` (180 png), and a small script that adds a data-URI **web manifest** (`display: standalone`, navy `#0d1b26` theme) whose icons use absolute github.io URLs.
 
+## Look (v2.1, clarity first)
+
+Since v2.1 (20 Dec 2026) the month grid puts readability before the palette. The "v2.1 clarity first" CSS block at the end of the `<style>` overrides v2.0:
+
+- Page darker (`--bg #0a131a`), cells lighter (`--card #1d3245`) with brighter borders (`--line #3a5a75`), wider gaps.
+- City name sits in a solid pill of the city colour with dark text; the cell itself has only a light tint (22%). On a change day the pill is split: left = last night's city, right = tonight's (`--pcp` / `--pc`).
+- Weekend day numbers and the Sa/Su headers are soft red (`--wk #ff9d8f`, class `wkday`).
+- Past days are faded (class `past`, opacity .5). Today has a bold white ring and a white number disc.
+- Bigger day numbers (13.5px) and city names (10.5px).
+
 ## Look (v2.0, dark theme)
 
 Since v2.0 (8 Dec 2026) the app uses the same dark look as the Patagonia site and Expense Tracker v2:

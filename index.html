@@ -698,6 +698,40 @@ svg.i { width: 1.1em; height: 1.1em; vertical-align: -.18em; flex: 0 0 auto; }
 .pick-bar { background: var(--card2); border: 1px solid var(--line); }
 .pick-bar .pk-range { background: var(--line); }
 .pick-bar .pk-next { background: var(--primary); color: var(--on-accent); }
+
+/* ============================================================
+   v2.1 clarity first: same navy palette, but pushed back.
+   - cells clearly lighter than the page, brighter borders
+   - city name in a solid pill of its own colour (easy to tell apart)
+   - weekend day numbers + headers in soft red, like a paper calendar
+   - past days faded, today with a bold white ring
+   - bigger day numbers and city names
+   ============================================================ */
+:root { --bg: #0a131a; --card: #1d3245; --card2: #243c52; --line: #3a5a75; --border: #3a5a75; --wk: #ff9d8f; }
+body { background: var(--bg); }
+.grid-weeks { gap: 5px; }
+.grid-dow span { font-size: 11px; color: #b7c9d6; }
+.grid-dow span:nth-child(6), .grid-dow span:nth-child(7) { color: var(--wk); }
+.gcell { min-height: 70px; border-color: var(--line); padding: 4px 4px 3px; gap: 2px; }
+.gcell.wknd { background: #152635; }
+.gcell.tint {
+  background-color: color-mix(in srgb, var(--pc) 22%, var(--card));
+  border-color: color-mix(in srgb, var(--pc) 70%, var(--line));
+}
+.gnum { font-size: 13.5px; font-weight: 800; color: #fff; min-width: 20px; }
+.gcell.wkday .gnum { color: var(--wk); }
+.gloc, .gcell.tint .gloc {
+  font-size: 10.5px; font-weight: 800; color: #0a131a; background: var(--pc, #bfe6f5);
+  border-radius: 5px; padding: 1px 4px; align-self: stretch; text-align: center;
+}
+.gcell.move .gloc { background: linear-gradient(90deg, var(--pcp, var(--pc)) 50%, var(--pc) 50%); }
+.gcell.past { opacity: .5; }
+.gcell.past.today { opacity: 1; }
+.gcell.today { border: 2px solid #fff; box-shadow: 0 0 0 2px rgba(255,255,255,.25); opacity: 1; }
+.gcell.today .gnum { background: #fff; color: #0a131a; border-radius: 50%; width: 22px; height: 22px; line-height: 22px; }
+.gdot { width: 8px; height: 8px; }
+.gtrav { padding: 2px 4px; }
+.gtrav svg.i { width: 11px; height: 11px; }
 </style>
 </head>
 <body>
@@ -915,7 +949,7 @@ svg.i { width: 1.1em; height: 1.1em; vertical-align: -.18em; flex: 0 0 auto; }
 const STORAGE_KEY = 'travelCalendarData';
 const VERSION = 11;          // saved-data format, NOT the app version
 // App version shown next to the title (also in <title> and #appVer). +0.01 on every live update.
-const APP_VER = '2.01';
+const APP_VER = '2.1';
 // Keep the title and the header label in step with APP_VER, so one bump is enough.
 document.title = 'Travel Calendar v' + APP_VER;
 { const av = document.getElementById('appVer'); if (av) av.textContent = 'v' + APP_VER; }
@@ -1619,6 +1653,8 @@ function renderGrid(daysInMonth, tk) {
     if (hol) classes.push('holiday');
     if (dy.ferie) classes.push('ferie');
     if (weekend && !dy.loc) classes.push('wknd');
+    if (weekend) classes.push('wkday');
+    if (key < tk) classes.push('past');
 
     let dots = '';
     (dy.travel || []).forEach(t => { if (t.from || t.to) dots += `<span class="gtrav ${legConfirmed(t, key) ? 'bk' : 'nb'}">${t.mode === 'f' ? IC.plane : IC.train}${t.mode === 'f' && t.bag ? IC.bag : ''}</span>`; });
@@ -1643,9 +1679,9 @@ function renderGrid(daysInMonth, tk) {
       const pc = dayColor(prevDy);
       if (pc && pc.bg !== dc.bg) {
         // sharp vertical split: left = last night's city, right = tonight's
-        const grad = `linear-gradient(90deg, color-mix(in srgb, ${pc.bg} 30%, #16293a) 50%, color-mix(in srgb, ${dc.bg} 30%, #16293a) 50%)`;
+        const grad = `linear-gradient(90deg, color-mix(in srgb, ${pc.bg} 22%, #1d3245) 50%, color-mix(in srgb, ${dc.bg} 22%, #1d3245) 50%)`;
         locLabel = `${prevDy.loc} → ${dy.loc}`;
-        style = `--pc:${dc.bg};background:${grad};--grad:${grad};`;
+        style = `--pc:${dc.bg};--pcp:${pc.bg};background:${grad};--grad:${grad};`;
         classes.push('move');
       }
     }
